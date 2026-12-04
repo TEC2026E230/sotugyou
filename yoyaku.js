@@ -71,6 +71,7 @@ function updateMenu(){
         label.appendChild(kosuuinput);
 
         menu.appendChild(label);
+        updateTotalPrice();
     });
 }
 

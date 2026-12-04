@@ -47,15 +47,24 @@ function submit(){
     })
     .then(response => response.json())
     .then(data => {
-        localStorage.removeItm('reservation_temp');
+        localStorage.removeItem('reservation_temp');
         window.location.href = 'qr.html';
     });
 
     alert("予約が確定しました");
     //window.location.href = 'qr.html';
     window.location.href = './rireki.html';
-}
+
+    
+    // テスト用：localStorageに履歴を保存
+    const rireki = localStorage.getItem('reservation_history');
+    const rirekiList = rireki ? JSON.parse(rireki) : [];
+    confirmData.reservedAt = new Date().toLocaleString('ja-JP');
+    rirekiList.unshift(confirmData);
+    localStorage.setItem('reservation_history', JSON.stringify(rirekiList));
+    }
 
 function back(){
     window.location.href = './yoyaku.html';
+
 }

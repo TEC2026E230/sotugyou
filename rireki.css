@@ -1,3 +1,14 @@
 #title{
     text-align: center;
 }
+#rireki{
+    text-align: center;
+}
+#rireki-list{
+    list-style: none;
+    padding: 0;
+}
+button{
+    display: block;
+    margin: 20px auto;
+}
