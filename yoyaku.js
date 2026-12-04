@@ -106,7 +106,7 @@ function getData(){
         const inputid = `kosuu_${itemid}`;
         const inputElement = document.getElementById(inputid);
         console.log("商品ID:", itemid, "数量要素:", inputElement);
-      
+
         if(inputElement){
             const quantity = Number(inputElement.value);
             const menus = shopMenus[selectedShop];
@@ -163,7 +163,7 @@ function pasttimeslots(){
             const slotMinute = parseInt(match[2], 10);
             const slotTimeValue = slotHour * 60 + slotMinute;
 
-            if(slotTimeValue < currentTimevalue){
+            if(slotTimeValue < currentTimevalue + 15){
                 option.disabled = true;
                 if(!option.textContent.includes('受付終了')){
                     option.textContent += '(受付終了)';
