@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const li = document.createElement('li');
         li.innerHTML = `
-            <div style="font-size: 1.2em; font-weight: bold;">予約番号：#${data.reservationNumber || '----'}</div>
+            <div style="font-size: 1.2em; font-weight: bold;">予約番号：#${data.reservationNumber || '---'}</div>
             <strong>${data.shopName || raw.shop}</strong>（受取：${data.timeslottext || raw.timeslot}）<br>
             商品：${itemsText}<br>
             合計：${Number(raw.totalPrice || 0).toLocaleString()}円<br>

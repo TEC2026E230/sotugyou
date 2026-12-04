@@ -40,37 +40,37 @@ function submit(){
 
     console.log("Javaへ送信するデータ:", confirmData.rawData);
 
-    fetch('http://[JavaのIP]:8080/api/reservations', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify(confirmData.rawData)
-    })
-    .then(response => response.json())
-    .then(data => {
-        localStorage.removeItem('reservation_temp');
-        window.location.href = 'qr.html';
-    });
+    //本番用
+    // fetch('http://[JavaのIP]:8080/api/reservations', {
+    //     method: 'POST',
+    //     headers: {'Content-Type': 'application/json' },
+    //     body: JSON.stringify(confirmData.rawData)
+    // })
+    // .then(response => response.json())
+    // .then(data => {
+    //     localStorage.removeItem('reservation_temp');
+    //     window.location.href = 'qr.html';
+    // });
 
-    alert("予約が確定しました");
-    //window.location.href = 'qr.html';
-    window.location.href = './rireki.html';
+
 
 
     // テスト用：localStorageに履歴を保存
     const rireki = localStorage.getItem('reservation_history');
     const rirekiList = rireki ? JSON.parse(rireki) : [];
     confirmData.reservedAt = new Date().toLocaleString('ja-JP');
-    rirekiList.unshift(confirmData);
-    localStorage.setItem('reservation_history', JSON.stringify(rirekiList));
-    }
 
     // ★ここを追加（1001番から連番で増えるから絶対被らない！）
-    confirmData.reservationNumber = 1001 + rirekiList.length;
+    confirmData.reservationNumber = String(1 + rirekiList.length).padStart(3, '0');
 
     confirmData.reservedAt = new Date().toLocaleString('ja-JP');
     rirekiList.unshift(confirmData);
     localStorage.setItem('reservation_history', JSON.stringify(rirekiList));
 
+    alert("予約が確定しました");
+    //window.location.href = 'qr.html';
+    window.location.href = './rireki.html';
+}
 function back(){
     window.location.href = './yoyaku.html';
 
