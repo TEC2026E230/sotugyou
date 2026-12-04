@@ -55,7 +55,7 @@ function submit(){
     //window.location.href = 'qr.html';
     window.location.href = './rireki.html';
 
-    
+
     // テスト用：localStorageに履歴を保存
     const rireki = localStorage.getItem('reservation_history');
     const rirekiList = rireki ? JSON.parse(rireki) : [];
@@ -63,6 +63,13 @@ function submit(){
     rirekiList.unshift(confirmData);
     localStorage.setItem('reservation_history', JSON.stringify(rirekiList));
     }
+
+    // ★ここを追加（1001番から連番で増えるから絶対被らない！）
+    confirmData.reservationNumber = 1001 + rirekiList.length;
+
+    confirmData.reservedAt = new Date().toLocaleString('ja-JP');
+    rirekiList.unshift(confirmData);
+    localStorage.setItem('reservation_history', JSON.stringify(rirekiList));
 
 function back(){
     window.location.href = './yoyaku.html';
