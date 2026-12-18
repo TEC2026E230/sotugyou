@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店員用予約管理画面</title>
+    <link rel="stylesheet" href="staff.css">
+</head>
+<body>
+    <header class="header">
+        <h1>模擬店 予約管理ダッシュボード（店員用）</h1>
+        <span class="badge-test">テストモード（localStorage連携）</span>
+    </header>
+    
+    <main class="container">
+        <!-- サマリー（件数表示） -->
+        <section class="summary-grid">
+            <div class="summary-card">
+                <span class="summary-label">総予約件数</span>
+                <span id="count-total" class="summary-value">0</span>
+            </div>
+            <div class="summary-card highlight">
+                <span class="summary-label">未受取（対応待ち）</span>
+                <span id="count-pending" class="summary-value">0</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">受取済</span>
+                <span id="count-done" class="summary-value">0</span>
+            </div>
+        </section>
+
+        <!-- フィルタ＆設定バー -->
+        <section class="toolbar">
+            <div class="filter-group">
+                <label>
+                    店舗：
+                    <select id="filter-shop">
+                        <option value="all">すべての店舗</option>
+                        <option value="yakisoba">焼きそば</option>
+                        <option value="popcorn">ポップコーン</option>
+                        <option value="hamburger">ハンバーガー</option>
+                        <option value="takoyaki">たこ焼き</option>
+                    </select>
+                </label>
+
+                <label>
+                    状態：
+                    <select id="filter-status">
+                        <option value="all">すべて</option>
+                        <option value="pending">未受取のみ</option>
+                        <option value="done">受取済のみ</option>
+                    </select>
+                </label>
+
+                <button type="button" id="reload-btn" class="btn-sub">最新に更新</button>
+            </div>
+
+            <div class="limit-group">
+                <label for="max-limit-input">1商品の予約上限：</label>
+                <input type="number" id="max-limit-input" min="1" max="50" value="10">
+                <span>個</span>
+                <button type="button" id="save-limit-btn" class="btn-sub">保存</button>
+            </div>
+        </section>
+
+        <!-- 予約一覧テーブル -->
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>予約番号</th>
+                        <th>受取時間</th>
+                        <th>店舗</th>
+                        <th>注文内容</th>
+                        <th>合計金額</th>
+                        <th>予約日時</th>
+                        <th>状態</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="reservation-tbody">
+                    <!-- JSで自動生成 -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="staff.js"></script>
+</body>
+</html>
