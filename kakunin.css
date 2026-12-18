@@ -1,4 +1,4 @@
-body{
+/* body{
     text-align: center;
     
 }
@@ -34,4 +34,42 @@ ul{
     font-size: 16px;
     border-radius: 8px;
     border: 1px solid #ccc;
+} */
+* {
+    box-sizing: border-box;
+}
+
+body{
+    margin: 0;
+    padding: 0 0 40px;
+    background-color: #FFF8F0;
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    color: #333;
+}
+
+#title {
+    margin: 0 0 24px;
+    padding: 24px 16px;
+    background-color: #FF6B35;
+    color: #fff;
+    text-align: center;
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.25);
+}
+
+.sentaku{
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    background-color: #fff;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+
+    text-align: center;
+}
+
+.sentaku ul {
+    list-style: none;
 }
