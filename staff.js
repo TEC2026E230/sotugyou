@@ -1,3 +1,26 @@
+const SHOP_NAMES = {
+    yakisoba: '焼きそば',
+    popcorn: 'ポップコーン',
+    hamburger: 'ハンバーガー',
+    takoyaki: 'たこ焼き'
+};
+
+function getCurrentShop() {
+    const params = new URLSearchParams(window.location.search);
+    const urlShop = params.get('shop');
+    if (urlShop && SHOP_NAMES[urlShop]) return urlShop;
+
+    const loggedInShop = sessionStorage.getItem('staff_shop');
+    if (loggedInShop && SHOP_NAMES[loggedInShop]) return loggedInShop;
+
+    return null;
+}
+
+const currentShop = getCurrentShop();
+if (!currentShop) {
+    window.location.href = './staff_login.html';
+}
+
 const tbody = document.getElementById('reservation-tbody');
 const filterShop = document.getElementById('filter-shop');
 const filterStatus = document.getElementById('filter-status');
@@ -5,40 +28,46 @@ const reloadBtn = document.getElementById('reload-btn');
 const maxLimitInput = document.getElementById('max-limit-input');
 const saveLimitBtn = document.getElementById('save-limit-btn');
 
-// テスト用：localStorageから全予約データを取得（本番はfetchに差し替え）
-function loadReservations() {
-    const raw = localStorage.getItem('reservation_history');
-    return raw ? JSON.parse(raw) : [];
-}
+// テスト用：localStorageから取得（本番はfetchに差し替え）
+const shopList = allList.filter(item => item.rawData?.shop === currentShop);
+const pendingCount = shopList.filter(item => item.status !== 'done').length;
+const doneCount = shopList.length - pendingCount;
+document.getElementById('count-total').textContent = shopList.length;
+document.getElementById('count-pending').textContent = pendingCount;
+document.getElementById('count-done').textContent = doneCount;
 
-// テスト用：localStorageへ保存（本番はfetchのPATCH/PUTに差し替え）
+
+// テスト用：localStorageへ保存（本番はfetchに差し替え）
 function saveReservations(list) {
     localStorage.setItem('reservation_history', JSON.stringify(list));
 }
 
-// 画面の描画
+// ステータスごとの表示設定
+const STATUS_CONFIG = {
+    pending: { label: '🕒 準備中', badgeClass: 'status-pending', btnText: '受取OKにする', btnClass: 'btn-ready', next: 'ready' },
+    ready:   { label: '🔔 受取OK', badgeClass: 'status-ready',   btnText: '受け渡し完了', btnClass: 'btn-complete', next: 'done' },
+    done:    { label: '✅ 受取済', badgeClass: 'status-done',    btnText: '準備中に戻す', btnClass: 'btn-undo', next: 'pending' }
+};
+
 function render() {
     const allList = loadReservations();
     const shopVal = filterShop.value;
     const statusVal = filterStatus.value;
 
-    // サマリー集計
     const pendingCount = allList.filter(item => item.status !== 'done').length;
     const doneCount = allList.length - pendingCount;
     document.getElementById('count-total').textContent = allList.length;
     document.getElementById('count-pending').textContent = pendingCount;
     document.getElementById('count-done').textContent = doneCount;
 
-    // 元のインデックスを保持したまま絞り込み
     const filtered = allList
         .map((data, index) => ({ data, index }))
         .filter(({ data }) => {
             const shopCode = data.rawData?.shop || '';
-            const isDone = data.status === 'done';
+            const st = data.status || 'pending';
 
             if (shopVal !== 'all' && shopCode !== shopVal) return false;
-            if (statusVal === 'pending' && isDone) return false;
-            if (statusVal === 'done' && !isDone) return false;
+            if (statusVal !== 'all' && st !== statusVal) return false;
             return true;
         });
 
@@ -51,13 +80,14 @@ function render() {
 
     filtered.forEach(({ data, index }) => {
         const raw = data.rawData || {};
-        const isDone = data.status === 'done';
+        const st = data.status || 'pending';
+        const cfg = STATUS_CONFIG[st] || STATUS_CONFIG.pending;
         const itemsText = (raw.items || [])
             .map(i => `${i.itemname} × ${i.quantity}`)
             .join('<br>');
 
         const tr = document.createElement('tr');
-        if (isDone) tr.classList.add('row-done');
+        if (st === 'done') tr.classList.add('row-done');
 
         tr.innerHTML = `
             <td><span class="num-badge">#${data.reservationNumber || '---'}</span></td>
@@ -66,14 +96,10 @@ function render() {
             <td>${itemsText || '-'}</td>
             <td>${Number(raw.totalPrice || 0).toLocaleString()}円</td>
             <td>${data.reservedAt || '-'}</td>
+            <td><span class="status-badge ${cfg.badgeClass}">${cfg.label}</span></td>
             <td>
-                <span class="status-badge ${isDone ? 'status-done' : 'status-pending'}">
-                    ${isDone ? '受取済' : '未受取'}
-                </span>
-            </td>
-            <td>
-                <button type="button" class="${isDone ? 'btn-undo' : 'btn-complete'}" data-index="${index}">
-                    ${isDone ? '未受取に戻す' : '受け渡し完了'}
+                <button type="button" class="${cfg.btnClass}" data-index="${index}">
+                    ${cfg.btnText}
                 </button>
             </td>
         `;
@@ -81,7 +107,7 @@ function render() {
     });
 }
 
-// 受け渡し完了 / 戻す ボタンのクリック処理
+// ボタンクリックで 準備中 → 受取OK → 受取済 と順番に切り替え
 tbody.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-index]');
     if (!btn) return;
@@ -90,12 +116,12 @@ tbody.addEventListener('click', (e) => {
     const list = loadReservations();
     if (!list[index]) return;
 
-    list[index].status = list[index].status === 'done' ? 'pending' : 'done';
+    const currentStatus = list[index].status || 'pending';
+    list[index].status = (STATUS_CONFIG[currentStatus] || STATUS_CONFIG.pending).next;
     saveReservations(list);
     render();
 });
 
-// 1商品の予約上限を保存（yoyaku.jsと連動）
 function initMaxLimit() {
     const saved = Number(localStorage.getItem('maxReservationLimit')) || 10;
     maxLimitInput.value = saved;
@@ -111,20 +137,31 @@ saveLimitBtn.addEventListener('click', () => {
     alert(`1商品の予約上限を ${val}個 に変更しました！`);
 });
 
-// フィルタ・更新ボタン
 filterShop.addEventListener('change', render);
 filterStatus.addEventListener('change', render);
 reloadBtn.addEventListener('click', render);
 
-// 別タブ（予約画面）で予約が追加されたら自動で最新化！
 window.addEventListener('storage', (e) => {
-    if (e.key === 'reservation_history') {
-        render();
-    }
+    if (e.key === 'reservation_history') render();
 });
 
-// 初期表示
 document.addEventListener('DOMContentLoaded', () => {
+    const titleEl = document.getElementById('staff-title');
+    if (titleEl && currentShop) {
+        titleEl.textContent = `${SHOP_NAMES[currentShop]} 予約管理ダッシュボード`;
+    }
+    filterShop.value = currentShop;
+    filterShop.disabled = true;
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            sessionStorage.removeItem('staff_shop');
+            window.location.href = './staff_login.html';
+        });
+    }
+
     initMaxLimit();
     render();
 });
+

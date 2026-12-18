@@ -204,3 +204,13 @@ button:hover {
     color: #888;
     padding: 36px !important;
 }
+.status-ready {
+    background-color: #E3F2FD;
+    color: #1565C0;
+}
+
+.btn-ready {
+    padding: 8px 14px;
+    background-color: #1976D2;
+    color: #fff;
+}

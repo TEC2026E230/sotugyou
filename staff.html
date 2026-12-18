@@ -8,9 +8,13 @@
 </head>
 <body>
     <header class="header">
-        <h1>模擬店 予約管理ダッシュボード（店員用）</h1>
-        <span class="badge-test">テストモード（localStorage連携）</span>
+        <h1 id="staff-title">模擬店 予約管理ダッシュボード（店員用）</h1>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span class="badge-test">テストモード（localStorage連携）</span>
+            <button type="button" id="logout-btn" class="btn-sub">ログアウト</button>
+        </div>
     </header>
+
     
     <main class="container">
         <!-- サマリー（件数表示） -->
@@ -48,6 +52,7 @@
                     <select id="filter-status">
                         <option value="all">すべて</option>
                         <option value="pending">未受取のみ</option>
+                        <option value="ready">受取OKのみ</option>
                         <option value="done">受取済のみ</option>
                     </select>
                 </label>

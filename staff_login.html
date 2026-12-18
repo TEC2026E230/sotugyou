@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店員ログイン</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #FFF8F0;
+            font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 360px;
+            background: #fff;
+            padding: 32px 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        h1 {
+            margin: 0 0 24px;
+            text-align: center;
+            font-size: 1.3rem;
+            color: #FF6B35;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #444;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #FF6B35;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .hint {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: #777;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>模擬店 店員ログイン</h1>
+        <form id="login-form">
+            <label for="shop-id">店舗ID</label>
+            <input type="text" id="shop-id" placeholder="例: yakisoba" required>
+
+            <label for="password">パスワード</label>
+            <input type="password" id="password" placeholder="パスワード" required>
+
+            <button type="submit">ログイン</button>
+        </form>
+        <div class="hint">
+            ※テスト用アカウント<br>
+            焼きそば：<code>yakisoba</code> / <code>1111</code><br>
+            ポップコーン：<code>popcorn</code> / <code>2222</code><br>
+            ハンバーガー：<code>hamburger</code> / <code>3333</code><br>
+            たこ焼き：<code>takoyaki</code> / <code>4444</code>
+        </div>
+    </div>
+
+    <script>
+        // テスト用の店舗アカウント一覧（本番はJavaのAPIで認証する）
+        const SHOP_ACCOUNTS = {
+            yakisoba:  { pass: '1111', name: '焼きそば' },
+            popcorn:   { pass: '2222', name: 'ポップコーン' },
+            hamburger: { pass: '3333', name: 'ハンバーガー' },
+            takoyaki:  { pass: '4444', name: 'たこ焼き' }
+        };
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('shop-id').value.trim();
+            const pass = document.getElementById('password').value;
+
+            if (SHOP_ACCOUNTS[id] && SHOP_ACCOUNTS[id].pass === pass) {
+                sessionStorage.setItem('staff_shop', id);
+                window.location.href = './staff.html';
+            } else {
+                alert('店舗IDまたはパスワードが違います。');
+            }
+        });
+    </script>
+</body>
+</html>
